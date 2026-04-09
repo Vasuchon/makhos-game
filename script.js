@@ -6,6 +6,8 @@ class MakhosGame {
         this.mustCapture = false;
         this.captureSequence = false;
         this.firstBlood = false; // เพิ่มตัวแปรติดตาม First Blood
+        this.isVsBot = false; // เพิ่มโหมดเล่นกับบอท
+        this.botDifficulty = 'medium'; // easy, medium, hard
         
         this.initializeElements();
         this.bindEvents();
@@ -21,6 +23,7 @@ class MakhosGame {
 
         // ปุ่มต่างๆ
         this.startGameBtn = document.getElementById('startGame');
+        this.startBotGameBtn = document.getElementById('startBotGame');
         this.howToPlayBtn = document.getElementById('howToPlay');
         this.backToMenuBtn = document.getElementById('backToMenu');
         this.backToStartBtn = document.getElementById('backToStart');
@@ -37,13 +40,14 @@ class MakhosGame {
 
     bindEvents() {
         // ปุ่มเมนู
-        this.startGameBtn.addEventListener('click', () => this.startNewGame());
+        this.startGameBtn.addEventListener('click', () => this.startNewGame(false));
+        this.startBotGameBtn.addEventListener('click', () => this.startNewGame(true));
         this.howToPlayBtn.addEventListener('click', () => this.showScreen('instructionScreen'));
         this.backToMenuBtn.addEventListener('click', () => this.showScreen('startScreen'));
         this.backToStartBtn.addEventListener('click', () => this.showScreen('startScreen'));
         this.backToMenu2Btn.addEventListener('click', () => this.showScreen('startScreen'));
         this.resetGameBtn.addEventListener('click', () => this.resetGame());
-        this.playAgainBtn.addEventListener('click', () => this.startNewGame());
+        this.playAgainBtn.addEventListener('click', () => this.startNewGame(this.isVsBot));
     }
 
     showScreen(screenId) {
@@ -56,7 +60,8 @@ class MakhosGame {
         document.getElementById(screenId).classList.remove('hidden');
     }
 
-    startNewGame() {
+    startNewGame(vsBot = false) {
+        this.isVsBot = vsBot;
         this.resetGame();
         this.setupBoard();
         this.createBoard();
@@ -74,24 +79,24 @@ class MakhosGame {
     }
 
     setupBoard() {
-        // วางหมากแดง 8 ตัว (แถว 0, 1)
+        // วางหมากน้ำเงิน (บอท) 8 ตัว ด้านบน (แถว 0, 1)
         // แถว 0: ตำแหน่ง 1, 3, 5, 7
         for (let col = 1; col < 8; col += 2) {
-            this.board[0][col] = { color: 'red', isKing: false };
+            this.board[0][col] = { color: 'black', isKing: false };
         }
         // แถว 1: ตำแหน่ง 0, 2, 4, 6
         for (let col = 0; col < 8; col += 2) {
-            this.board[1][col] = { color: 'red', isKing: false };
+            this.board[1][col] = { color: 'black', isKing: false };
         }
 
-        // วางหมากดำ 8 ตัว (แถว 6, 7)
+        // วางหมากแดง (ผู้เล่น) 8 ตัว ด้านล่าง (แถว 6, 7)
         // แถว 6: ตำแหน่ง 1, 3, 5, 7
         for (let col = 1; col < 8; col += 2) {
-            this.board[6][col] = { color: 'black', isKing: false };
+            this.board[6][col] = { color: 'red', isKing: false };
         }
         // แถว 7: ตำแหน่ง 0, 2, 4, 6
         for (let col = 0; col < 8; col += 2) {
-            this.board[7][col] = { color: 'black', isKing: false };
+            this.board[7][col] = { color: 'red', isKing: false };
         }
     }
 
@@ -189,6 +194,11 @@ class MakhosGame {
     }
 
     handleCellClick(row, col) {
+        // ถ้าเป็นโหมดบอทและตาของบอท ไม่ให้คลิกได้
+        if (this.isVsBot && this.currentPlayer === 'black') {
+            return;
+        }
+        
         // ตรวจสอบว่าเป็นช่องสีดำหรือไม่
         if ((row + col) % 2 === 0) return;
 
@@ -210,6 +220,13 @@ class MakhosGame {
                 if (!this.captureSequence) {
                     this.currentPlayer = this.currentPlayer === 'red' ? 'black' : 'red';
                     this.updateCurrentPlayerDisplay();
+                    
+                    // ถ้าเป็นโหมดบอทและตาของบอท
+                    if (this.isVsBot && this.currentPlayer === 'black') {
+                        setTimeout(() => {
+                            this.makeBotMove();
+                        }, 1000); // หน่วงเวลา 1 วินาทีให้ดูเป็นธรรมชาติ
+                    }
                 }
                 
                 this.selectedPiece = null;
@@ -268,8 +285,8 @@ class MakhosGame {
         const directions = piece.isKing ? 
             [[-1, -1], [-1, 1], [1, -1], [1, 1]] : // King เดินได้ทุกทิศ
             piece.color === 'red' ? 
-                [[1, -1], [1, 1]] : // Red เดินไปข้างหน้า (ลง)
-                [[-1, -1], [-1, 1]]; // Black เดินไปข้างหน้า (ขึ้น)
+                [[-1, -1], [-1, 1]] : // Red เดินไปข้างหน้า (ขึ้น)
+                [[1, -1], [1, 1]]; // Black เดินไปข้างหน้า (ลง)
 
         // ตรวจสอบการกิน
         directions.forEach(([dRow, dCol]) => {
@@ -387,8 +404,8 @@ class MakhosGame {
         
         // ตรวจสอบการเลื่อนยศเป็น King
         if (!piece.isKing) {
-            if ((piece.color === 'red' && toRow === 7) || 
-                (piece.color === 'black' && toRow === 0)) {
+            if ((piece.color === 'red' && toRow === 0) || 
+                (piece.color === 'black' && toRow === 7)) {
                 piece.isKing = true;
                 this.showKingPromotionEffect(piece.color);
             }
@@ -605,12 +622,12 @@ class MakhosGame {
         
         // เงื่อนไขชนะหลัก: กินหมากฝ่ายตรงข้ามให้หมด
         if (redCount === 0) {
-            this.endGame('ผู้เล่นดำชนะ! ○ กินหมากแดงหมดแล้ว');
+            this.endGame(this.isVsBot ? 'บอทชนะ! 🤖 คุณแพ้แล้ว' : 'ผู้เล่นน้ำเงินชนะ! ○ กินหมากแดงหมดแล้ว');
             return true;
         }
         
         if (blackCount === 0) {
-            this.endGame('ผู้เล่นแดงชนะ! ● กินหมากดำหมดแล้ว');
+            this.endGame(this.isVsBot ? 'คุณชนะ! 🎉 เอาชนะบอทได้แล้ว' : 'ผู้เล่นแดงชนะ! ● กินหมากน้ำเงินหมดแล้ว');
             return true;
         }
         
@@ -632,7 +649,7 @@ class MakhosGame {
             }
             
             if (!redCanMove) {
-                this.endGame('ผู้เล่นดำชนะ! ○ หมากแดงตัวสุดท้ายเดินไม่ได้');
+                this.endGame(this.isVsBot ? 'บอทชนะ! 🤖 หมากของคุณตัวสุดท้ายเดินไม่ได้' : 'ผู้เล่นน้ำเงินชนะ! ○ หมากแดงตัวสุดท้ายเดินไม่ได้');
                 return true;
             }
         }
@@ -654,7 +671,7 @@ class MakhosGame {
             }
             
             if (!blackCanMove) {
-                this.endGame('ผู้เล่นแดงชนะ! ● หมากดำตัวสุดท้ายเดินไม่ได้');
+                this.endGame(this.isVsBot ? 'คุณชนะ! 🎉 บอทตัวสุดท้ายเดินไม่ได้' : 'ผู้เล่นแดงชนะ! ● หมากน้ำเงินตัวสุดท้ายเดินไม่ได้');
                 return true;
             }
         }
@@ -663,8 +680,15 @@ class MakhosGame {
     }
 
     updateCurrentPlayerDisplay() {
-        const playerText = this.currentPlayer === 'red' ? 
-            'ตาของผู้เล่นแดง ●' : 'ตาของผู้เล่นดำ ○';
+        let playerText;
+        
+        if (this.isVsBot) {
+            playerText = this.currentPlayer === 'red' ? 
+                'ตาของคุณ ● (ด้านล่าง)' : 'ตาของบอท 🤖 (ด้านบน)';
+        } else {
+            playerText = this.currentPlayer === 'red' ? 
+                'ตาของผู้เล่นแดง ● (ด้านล่าง)' : 'ตาของผู้เล่นน้ำเงิน ○ (ด้านบน)';
+        }
         
         // เพิ่มข้อความแจ้งเตือนการบังคับกิน
         if (this.mustCapture && !this.captureSequence) {
@@ -677,6 +701,155 @@ class MakhosGame {
             this.currentPlayerElement.textContent = playerText;
             this.currentPlayerElement.style.color = '';
         }
+    }
+
+    // ระบบ AI Bot
+    makeBotMove() {
+        if (!this.isVsBot || this.currentPlayer !== 'black') return;
+        
+        const allMoves = this.getAllPossibleMoves('black');
+        if (allMoves.length === 0) return;
+        
+        let bestMove;
+        
+        switch (this.botDifficulty) {
+            case 'easy':
+                bestMove = this.getRandomMove(allMoves);
+                break;
+            case 'medium':
+                bestMove = this.getMediumMove(allMoves);
+                break;
+            case 'hard':
+                bestMove = this.getHardMove(allMoves);
+                break;
+            default:
+                bestMove = this.getMediumMove(allMoves);
+        }
+        
+        if (bestMove) {
+            // แสดงการเลือกของบอท
+            this.selectedPiece = { row: bestMove.fromRow, col: bestMove.fromCol };
+            this.updateBoard();
+            
+            // หน่วงเวลาแล้วเดิน
+            setTimeout(() => {
+                this.movePiece(bestMove.fromRow, bestMove.fromCol, bestMove.toRow, bestMove.toCol, bestMove.moveInfo);
+                
+                // ตรวจสอบผลลัพธ์
+                if (this.checkGameEnd()) {
+                    return;
+                }
+                
+                // เปลี่ยนผู้เล่น
+                if (!this.captureSequence) {
+                    this.currentPlayer = 'red';
+                    this.updateCurrentPlayerDisplay();
+                }
+                
+                this.selectedPiece = null;
+                this.updateBoard();
+                
+                // ถ้ายังเป็นตาของบอท (กรณีกินต่อเนื่อง)
+                if (this.captureSequence && this.currentPlayer === 'black') {
+                    setTimeout(() => {
+                        this.makeBotMove();
+                    }, 800);
+                }
+            }, 500);
+        }
+    }
+
+    getAllPossibleMoves(color) {
+        const moves = [];
+        
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const piece = this.board[row][col];
+                if (piece && piece.color === color) {
+                    const pieceMoves = this.getPossibleMoves(row, col);
+                    pieceMoves.forEach(move => {
+                        moves.push({
+                            fromRow: row,
+                            fromCol: col,
+                            toRow: move.row,
+                            toCol: move.col,
+                            moveInfo: move,
+                            piece: piece
+                        });
+                    });
+                }
+            }
+        }
+        
+        return moves;
+    }
+
+    getRandomMove(moves) {
+        return moves[Math.floor(Math.random() * moves.length)];
+    }
+
+    getMediumMove(moves) {
+        // ลำดับความสำคัญ: กิน > เลื่อนยศ > ป้องกัน > เดินธรรมดา
+        
+        // 1. หาการกิน
+        const captureMoves = moves.filter(move => move.moveInfo.isCapture);
+        if (captureMoves.length > 0) {
+            return this.getRandomMove(captureMoves);
+        }
+        
+        // 2. หาการเลื่อนยศ
+        const promotionMoves = moves.filter(move => 
+            !move.piece.isKing && move.toRow === 7 // บอท (black) เลื่อนยศที่แถว 7
+        );
+        if (promotionMoves.length > 0) {
+            return this.getRandomMove(promotionMoves);
+        }
+        
+        // 3. เดินธรรมดา
+        return this.getRandomMove(moves);
+    }
+
+    getHardMove(moves) {
+        // AI ขั้นสูง: ประเมินคะแนนแต่ละการเดิน
+        let bestScore = -Infinity;
+        let bestMoves = [];
+        
+        moves.forEach(move => {
+            let score = 0;
+            
+            // คะแนนการกิน
+            if (move.moveInfo.isCapture) {
+                score += 100;
+                
+                // กินหมาก King ได้คะแนนเพิ่ม
+                const capturedPiece = this.board[move.moveInfo.capturedRow][move.moveInfo.capturedCol];
+                if (capturedPiece && capturedPiece.isKing) {
+                    score += 50;
+                }
+            }
+            
+            // คะแนนการเลื่อนยศ
+            if (!move.piece.isKing && move.toRow === 7) { // บอท (black) เลื่อนยศที่แถว 7
+                score += 80;
+            }
+            
+            // คะแนนตำแหน่ง (บอทเดินลงข้างล่าง)
+            score += move.toRow * 2;
+            
+            // คะแนนการป้องกัน (อยู่ตรงกลาง)
+            const centerDistance = Math.abs(move.toCol - 3.5);
+            score += (4 - centerDistance) * 3;
+            
+            // เก็บการเดินที่ดีที่สุด
+            if (score > bestScore) {
+                bestScore = score;
+                bestMoves = [move];
+            } else if (score === bestScore) {
+                bestMoves.push(move);
+            }
+        });
+        
+        return bestMoves.length > 0 ? this.getRandomMove(bestMoves) : this.getRandomMove(moves);
     }
 
     endGame(message) {
