@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมหมากฮอส - เกมกลยุทธ์แห่งปัญญา</title>
+    <meta name="description" content="เกมกระดานไทยโบราณที่ใช้ทักษะการวางแผนและการคิดเชิงกลยุทธ์ เล่นฟรีออนไลน์">
+    <meta name="keywords" content="หมากฮอส, เกมไทย, เกมกระดาน, กลยุทธ์, makhos, thai game">
+    <meta name="author" content="Makhos Game">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="เกมหมากฮอส - เกมกลยุทธ์แห่งปัญญา">
+    <meta property="og:description" content="เกมกระดานไทยโบราณที่ใช้ทักษะการวางแผนและการคิดเชิงกลยุทธ์">
+    <meta property="og:image" content="https://via.placeholder.com/1200x630/8B4513/F5DEB3?text=เกมหมากฮอส">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="เกมหมากฮอส - เกมกลยุทธ์แห่งปัญญา">
+    <meta property="twitter:description" content="เกมกระดานไทยโบราณที่ใช้ทักษะการวางแผนและการคิดเชิงกลยุทธ์">
+    <meta property="twitter:image" content="https://via.placeholder.com/1200x630/8B4513/F5DEB3?text=เกมหมากฮอส">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- หน้าจอเริ่มต้น -->
+    <div id="startScreen" class="screen">
+        <div class="start-container">
+            <div class="game-logo">
+                <div class="logo-icon">♛</div>
+                <h1 class="game-title">หมากฮอส</h1>
+                <div class="game-subtitle">เกมกลยุทธ์แห่งปัญญา</div>
+            </div>
+            
+            <div class="game-description">
+                <p>เกมกระดานไทยโบราณที่ต้องใช้ทักษะการวางแผนและการคิดเชิงกลยุทธ์</p>
+                <div class="features">
+                    <div class="feature-item">
+                        <span class="feature-icon">🎯</span>
+                        <span>กลยุทธ์การโจมตี</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">🛡️</span>
+                        <span>การป้องกันตำแหน่ง</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">⚡</span>
+                        <span>การกินบังคับ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-buttons">
+                <button id="startGame" class="btn primary">
+                    <span class="btn-icon">⚔️</span>
+                    <span>เริ่มการต่อสู้</span>
+                </button>
+                <button id="howToPlay" class="btn secondary">
+                    <span class="btn-icon">📚</span>
+                    <span>กฎและกติกา</span>
+                </button>
+            </div>
+
+            <div class="game-stats">
+                <div class="stat-item">
+                    <div class="stat-number">2</div>
+                    <div class="stat-label">ผู้เล่น</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">หมากต่อฝ่าย</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-number">∞</div>
+                    <div class="stat-label">ความสนุก</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าจอวิธีเล่น -->
+    <div id="instructionScreen" class="screen hidden">
+        <div class="container">
+            <h2>วิธีเล่น</h2>
+            <div class="instructions">
+                <p>🎯 <strong>เป้าหมาย:</strong> กินหมากฝ่ายตรงข้ามให้หมด หรือทำให้เดินไม่ได้</p>
+                <p>👥 <strong>ผู้เล่น:</strong> 2 คน แต่ละฝ่ายมี 8 ตัว (แดง vs ดำ)</p>
+                <p>📋 <strong>กฎการเดิน:</strong></p>
+                <ul>
+                    <li>เดินได้เฉพาะช่องสีดำแนวทแยง</li>
+                    <li>ตัวธรรมดา: เดินไปข้างหน้าเท่านั้น</li>
+                    <li>ฮอส (King): เดินได้ทุกทิศทางแนวทแยง</li>
+                    <li>การกินเป็นบังคับ (ถ้ากินได้ต้องกิน)</li>
+                </ul>
+                <p>🏆 <strong>การกิน:</strong></p>
+                <ul>
+                    <li>กระโดดข้ามตัวฝ่ายตรงข้าม</li>
+                    <li>กินต่อเนื่องได้ในตาเดียว</li>
+                    <li>เมื่อถึงแถวสุดท้ายจะกลายเป็นฮอส</li>
+                </ul>
+                <p>🎊 <strong>ชนะ:</strong> กินหมากฝ่ายตรงข้ามหมด หรือทำให้เดินไม่ได้</p>
+            </div>
+            <button id="backToMenu" class="btn secondary">กลับ</button>
+        </div>
+    </div>
+
+    <!-- หน้าจอเกม -->
+    <div id="gameScreen" class="screen hidden">
+        <div class="container">
+            <div class="game-header">
+                <h2>เกมหมากฮอส</h2>
+                <div class="player-info">
+                    <span id="currentPlayer">ตาของผู้เล่นแดง ●</span>
+                </div>
+            </div>
+            
+            <div class="game-board" id="gameBoard">
+                <!-- กระดาน 8x8 จะถูกสร้างด้วย JavaScript -->
+            </div>
+
+            <div class="game-controls">
+                <button id="resetGame" class="btn secondary">เริ่มใหม่</button>
+                <button id="backToStart" class="btn secondary">กลับหน้าหลัก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- หน้าจอผลลัพธ์ -->
+    <div id="resultScreen" class="screen hidden">
+        <div class="container">
+            <h2 id="resultTitle">ผลลัพธ์</h2>
+            <p id="resultMessage"></p>
+            <div class="result-buttons">
+                <button id="playAgain" class="btn primary">เล่นอีกครั้ง</button>
+                <button id="backToMenu2" class="btn secondary">กลับหน้าหลัก</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
